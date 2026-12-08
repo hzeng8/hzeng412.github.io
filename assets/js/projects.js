@@ -5,7 +5,7 @@ var projectsData = null;
 async function initProjects(gridId, featuredIds) {
   var grid = document.getElementById(gridId);
   try {
-    var response = await fetch('./assets/data/projects.json');
+    var response = await fetch('./assets/data/projects.json?v=2026-12-08d');
     if (!response.ok) throw new Error('HTTP ' + response.status);
     projectsData = await response.json();
     var list = featuredIds
@@ -24,7 +24,9 @@ function renderProjects(grid, list) {
       '<article class="pcard" role="button" tabindex="0" ' +
         'aria-label="Open project: ' + project.shortTitle + '" ' +
         'data-project-id="' + project.id + '">' +
-        '<div class="pimg"><img src="' + project.image + '" alt="' + project.title + '" loading="lazy"></div>' +
+        (project.image
+          ? '<div class="pimg"><img src="' + project.image + '" alt="' + (project.imageAlt || project.title) + '" loading="lazy"></div>'
+          : '<div class="pimg cover" aria-hidden="true"><span>' + (project.coverText || project.shortTitle) + '</span></div>') +
         '<div class="pbody">' +
           '<span class="cat">' + project.shortCategory + '</span>' +
           '<h3>' + project.shortTitle + '</h3>' +
@@ -49,7 +51,7 @@ function renderProjects(grid, list) {
   });
 
   /* staggered fade-up reveal from the center of the grid */
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window && cards.length) {
     var mid = (cards.length - 1) / 2;
     cards.forEach(function (card, i) {
       card.style.setProperty('--enter-delay', (Math.abs(i - mid) * 0.05).toFixed(2) + 's');
@@ -62,7 +64,9 @@ function renderProjects(grid, list) {
         cards.forEach(function (card) { card.classList.add('enter'); });
       });
     }, { threshold: 0.15 });
-    io.observe(grid);
+    /* Trigger from the first card so a long mobile grid appears as soon
+       as its content enters the viewport. */
+    io.observe(cards[0]);
   }
 }
 
@@ -79,29 +83,50 @@ function showProjectDetails(projectId) {
       '<div class="meta">' + project.date + ' — ' + project.category + '</div>' +
       '<div class="msec">' +
         '<div class="msec-head">Overview</div>' +
-        '<div class="overview-grid">' +
-          '<p>' + project.overview + '</p>' +
-          '<img src="' + project.image + '" alt="' + project.title + '">' +
-        '</div>' +
+        (project.image
+          ? '<div class="overview-grid">' +
+              '<p>' + project.overview + '</p>' +
+              '<img src="' + project.image + '" alt="' + (project.imageAlt || project.title) + '">' +
+            '</div>'
+          : '<p>' + project.overview + '</p>') +
       '</div>' +
-      '<div class="msec">' +
-        '<div class="msec-head">Technical implementation</div>' +
-        project.technical.map(function (section) {
-          return '<div class="tech-block"><h3>' + section.title + '</h3><ul>' +
-            section.points.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') +
-            '</ul></div>';
-        }).join('') +
-      '</div>' +
-      '<div class="msec">' +
-        '<div class="msec-head">Impact</div>' +
-        '<ul>' + project.impact.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>' +
-      '</div>' +
-      '<div class="msec">' +
-        '<div class="msec-head">Technologies</div>' +
-        '<div class="chips">' +
-          project.technologies.map(function (t) { return '<span class="chip">' + t + '</span>'; }).join('') +
-        '</div>' +
-      '</div>' +
+      bulletSection('My role', project.role) +
+      (project.gallery && project.gallery.length
+        ? '<div class="msec">' +
+            '<div class="msec-head">' + (project.galleryLabel || 'Project images') + '</div>' +
+            project.gallery.map(function (item) {
+              return '<figure class="project-figure"><img src="' + item.image + '" alt="' + item.alt + '" loading="lazy">' +
+                '<figcaption>' + item.caption + '</figcaption></figure>';
+            }).join('') +
+          '</div>'
+        : '') +
+      (project.links && project.links.length
+        ? '<div class="msec">' +
+            '<div class="msec-head">Explore the project</div>' +
+            '<ul>' + project.links.map(function (link) {
+              return '<li><a class="link-more" href="' + link.url + '" target="_blank" rel="noopener noreferrer">' + link.label + '</a></li>';
+            }).join('') + '</ul>' +
+          '</div>'
+        : '') +
+      (project.technical && project.technical.length
+        ? '<div class="msec">' +
+            '<div class="msec-head">Technical implementation</div>' +
+            project.technical.map(function (section) {
+              return '<div class="tech-block"><h3>' + section.title + '</h3><ul>' +
+                section.points.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') +
+                '</ul></div>';
+            }).join('') +
+          '</div>'
+        : '') +
+      bulletSection('Impact', project.impact) +
+      (project.technologies && project.technologies.length
+        ? '<div class="msec">' +
+            '<div class="msec-head">' + (project.technologiesLabel || 'Technologies') + '</div>' +
+            '<div class="chips">' +
+              project.technologies.map(function (t) { return '<span class="chip">' + t + '</span>'; }).join('') +
+            '</div>' +
+          '</div>'
+        : '') +
     '</div>';
 
   document.getElementById('project-content').innerHTML = content;
@@ -111,6 +136,14 @@ function showProjectDetails(projectId) {
   document.documentElement.classList.add('modal-open');
   document.body.style.overflow = 'hidden';
   overlay.querySelector('.modal-panel').scrollTop = 0;
+}
+
+function bulletSection(heading, points) {
+  if (!points || !points.length) return '';
+  return '<div class="msec">' +
+    '<div class="msec-head">' + heading + '</div>' +
+    '<ul>' + points.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>' +
+  '</div>';
 }
 
 function closeProjectModal() {
