@@ -48,7 +48,7 @@ function renderProjects(grid, list) {
     });
   });
 
-  /* staggered reveal from the center of the grid, with a tiny swing */
+  /* staggered fade-up reveal from the center of the grid */
   if ('IntersectionObserver' in window) {
     var mid = (cards.length - 1) / 2;
     cards.forEach(function (card, i) {
@@ -107,12 +107,15 @@ function showProjectDetails(projectId) {
   document.getElementById('project-content').innerHTML = content;
   var overlay = document.getElementById('project-modal');
   overlay.classList.add('modal-active');
+  /* on sky pages the page content fades out so the sheet sits on open sky */
+  document.documentElement.classList.add('modal-open');
   document.body.style.overflow = 'hidden';
   overlay.querySelector('.modal-panel').scrollTop = 0;
 }
 
 function closeProjectModal() {
   document.getElementById('project-modal').classList.remove('modal-active');
+  document.documentElement.classList.remove('modal-open');
   document.body.style.overflow = '';
 }
 

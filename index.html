@@ -9,8 +9,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=2026-12-07m">
     <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+    <!-- sky flight: set before first paint so the layout never jumps
+         (hero-compare.js removes it again if WebGL is unavailable) -->
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            document.documentElement.classList.add('sky');
+    </script>
 </head>
 
 <body>
@@ -28,14 +34,18 @@
         </div>
     </nav>
 
-    <!-- Hero: full-bleed photo assembled from a point cloud on load -->
+    <!-- Hero: full-bleed photo that fades in on load. The stage
+         becomes a fixed 3D backdrop: scrolling flies the camera over the hill
+         and up into the sky, which stays behind the rest of the page. -->
     <header class="hero-full" id="hero-stage">
-        <picture>
-            <source media="(max-aspect-ratio: 3/4)" srcset="./assets/img/hero-mobile.jpg">
-            <img class="hero-photo" src="./assets/img/hero.jpg"
-                 alt="Snow-capped volcano rising above high-Andean grassland">
-        </picture>
-        <canvas class="intro"></canvas>
+        <div class="hero-stage">
+            <picture>
+                <source media="(max-aspect-ratio: 3/4)" srcset="./assets/img/hero-mobile.jpg">
+                <img class="hero-photo" src="./assets/img/hero.jpg"
+                     alt="Snow-capped volcano rising above high-Andean grassland">
+            </picture>
+            <canvas class="parallax" aria-hidden="true"></canvas>
+        </div>
         <div class="container hero-copy">
             <div class="kicker">bridging the physical and digital worlds</div>
             <h1>Hao-dy!</h1>
@@ -45,9 +55,25 @@
         </div>
     </header>
 
-    <!-- Interests & Skills -->
+    <main class="home-main">
+    <!-- scroll distance for the camera to fly up into the sky -->
+    <div class="sky-runway" aria-hidden="true"></div>
+
+    <!-- Skills & Interests -->
     <div class="container">
+        <div class="sky-panel">
         <div class="cols2">
+            <div id="skills">
+                <div class="list-head">Core skills</div>
+                <ul class="ledger">
+                    <li><span class="ix"></span>Technical program management &amp; product strategy</li>
+                    <li><span class="ix"></span>Robotics programming (ROS / ROS2)</li>
+                    <li><span class="ix"></span>AR/VR development</li>
+                    <li><span class="ix"></span>User research &amp; product discovery</li>
+                    <li><span class="ix"></span>Robot data platforms &amp; visualization</li>
+                    <li><span class="ix"></span>Technical writing &amp; developer advocacy</li>
+                </ul>
+            </div>
             <div id="interests">
                 <div class="list-head">Interests</div>
                 <ul class="ledger">
@@ -58,21 +84,13 @@
                     <li><span class="ix"></span>3D technology</li>
                 </ul>
             </div>
-            <div id="skills">
-                <div class="list-head">Core skills</div>
-                <ul class="ledger">
-                    <li><span class="ix"></span>AR/VR development</li>
-                    <li><span class="ix"></span>Robotics programming</li>
-                    <li><span class="ix"></span>Technical program management</li>
-                    <li><span class="ix"></span>Digital twin creation &amp; 3D modeling</li>
-                    <li><span class="ix"></span>Product strategy &amp; development</li>
-                </ul>
-            </div>
+        </div>
         </div>
     </div>
 
     <!-- Featured projects -->
     <section class="container">
+        <div class="sky-panel">
         <div class="section" style="border-bottom:0">
             <div class="section-head">
                 <h2>Featured projects</h2>
@@ -80,7 +98,9 @@
             </div>
             <div id="featured-projects-grid" class="project-grid"></div>
         </div>
+        </div>
     </section>
+    </main>
 
     <!-- Project detail modal -->
     <div id="project-modal" class="modal-overlay">
@@ -103,12 +123,6 @@
                     <a href="resume.html">Resume</a>
                 </div>
                 <div class="fcol">
-                    <div class="h">About</div>
-                    <a href="index.html">About me</a>
-                    <a href="index.html#interests">Interests</a>
-                    <a href="index.html#skills">Skills</a>
-                </div>
-                <div class="fcol">
                     <div class="h">Elsewhere</div>
                     <a href="https://www.youtube.com/@Airrooster" target="_blank" rel="noopener">YouTube</a>
                     <a href="https://x.com/hzeng412" target="_blank" rel="noopener">X / Twitter</a>
@@ -120,8 +134,8 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="./assets/js/projects.js"></script>
-    <script src="./assets/js/hero-compare.js"></script>
+    <script src="./assets/js/projects.js?v=2026-12-07m"></script>
+    <script src="./assets/js/hero-compare.js?v=2026-12-07m"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             initProjects('featured-projects-grid', ['kodak-hall', 'inorbit', 'aigen']);
